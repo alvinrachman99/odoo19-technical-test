@@ -1,0 +1,41 @@
+name: matrica-odoo19
+
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: postgres
+      POSTGRES_USER: ${DB_USER:-odoo}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-odoo}
+    volumes:
+      - db:/var/lib/postgresql/data
+    # No host port: the database is only reachable from the odoo service.
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-odoo} -d postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  odoo:
+    image: odoo:19
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      HOST: db
+      USER: ${DB_USER:-odoo}
+      PASSWORD: ${DB_PASSWORD:-odoo}
+    ports:
+      - "${ODOO_PORT:-8070}:8069"
+    volumes:
+      - filestore:/var/lib/odoo
+      - ./addons:/mnt/extra-addons:ro
+    # Restrict to the "test" database so routes with auth='none' (the REST API)
+    # resolve the database without a session.
+    command: ["--", "--db-filter=^${ODOO_DB:-test}$$"]
+    restart: unless-stopped
+
+volumes:
+  db:
+  filestore:

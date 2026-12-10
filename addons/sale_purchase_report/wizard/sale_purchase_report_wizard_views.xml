@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="sale_purchase_report_wizard_view_form" model="ir.ui.view">
+        <field name="name">sale.purchase.report.wizard.form</field>
+        <field name="model">sale.purchase.report.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Sale &amp; Purchase Report">
+                <group>
+                    <group>
+                        <field name="start_date"/>
+                        <field name="end_date"/>
+                    </group>
+                </group>
+                <p class="text-muted">
+                    Lists every product found in confirmed sales orders and/or confirmed
+                    purchase orders whose order date is within the period. Quantities are
+                    expressed in the product unit of measure, average prices are weighted
+                    (untaxed subtotal / quantity) in the company currency.
+                </p>
+                <footer>
+                    <button name="action_generate_report" string="Generate Excel" type="object"
+                            class="btn-primary" data-hotkey="q"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="sale_purchase_report_wizard_action" model="ir.actions.act_window">
+        <field name="name">Sale &amp; Purchase Report</field>
+        <field name="res_model">sale.purchase.report.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem id="sale_purchase_report_menu"
+              name="Sale &amp; Purchase Report"
+              parent="sale.menu_sale_report"
+              action="sale_purchase_report_wizard_action"
+              groups="sales_team.group_sale_manager"
+              sequence="90"/>
+</odoo>

@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="attendance_record_view_list" model="ir.ui.view">
+        <field name="name">attendance.record.list</field>
+        <field name="model">attendance.record</field>
+        <field name="arch" type="xml">
+            <list string="Attendance">
+                <field name="tanggal"/>
+                <field name="nama"/>
+                <field name="tipe" widget="badge"
+                       decoration-success="tipe == 'check_in'"
+                       decoration-warning="tipe == 'check_out'"/>
+                <field name="latitude"/>
+                <field name="longitude"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="attendance_record_view_form" model="ir.ui.view">
+        <field name="name">attendance.record.form</field>
+        <field name="model">attendance.record</field>
+        <field name="arch" type="xml">
+            <form string="Attendance">
+                <sheet>
+                    <div class="oe_title">
+                        <label for="nama"/>
+                        <h1><field name="nama" placeholder="e.g. John Doe"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="tanggal"/>
+                            <field name="tipe" widget="radio" options="{'horizontal': true}"/>
+                        </group>
+                        <group string="Location">
+                            <field name="latitude"/>
+                            <field name="longitude"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="attendance_record_view_search" model="ir.ui.view">
+        <field name="name">attendance.record.search</field>
+        <field name="model">attendance.record</field>
+        <field name="arch" type="xml">
+            <search string="Attendance">
+                <field name="nama"/>
+                <filter name="filter_check_in" string="Check In" domain="[('tipe', '=', 'check_in')]"/>
+                <filter name="filter_check_out" string="Check Out" domain="[('tipe', '=', 'check_out')]"/>
+                <separator/>
+                <filter name="filter_tanggal" string="Tanggal" date="tanggal"/>
+                <group>
+                    <filter name="group_nama" string="Nama" context="{'group_by': 'nama'}"/>
+                    <filter name="group_tipe" string="Tipe" context="{'group_by': 'tipe'}"/>
+                    <filter name="group_tanggal" string="Tanggal" context="{'group_by': 'tanggal:day'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="attendance_record_action" model="ir.actions.act_window">
+        <field name="name">Attendance</field>
+        <field name="res_model">attendance.record</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="attendance_record_view_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Record the first attendance</p>
+            <p>Records can also be created through <code>POST /api/attendance</code>.</p>
+        </field>
+    </record>
+
+    <menuitem id="attendance_api_menu_root"
+              name="Attendance API"
+              sequence="90"/>
+    <menuitem id="attendance_record_menu"
+              name="Attendance"
+              parent="attendance_api_menu_root"
+              action="attendance_record_action"
+              sequence="10"/>
+</odoo>
